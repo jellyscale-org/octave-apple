@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+*.local.*
+*.log
+build/
+# Xcode and Swift (commit Package.resolved)
+DerivedData/
+xcuserdata/
+.build/
+*.xcarchive/
+*.xcresult/
+*.dSYM/
+*.dSYM.zip
+*.ipa
+# Keys and signing
+*.p8
+*.p12
+*.cer
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+*.key
+*.pem

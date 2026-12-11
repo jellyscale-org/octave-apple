@@ -1,8 +1,9 @@
 # Design
 
-Octave is one family of apps for jellyscale: Android TV, the web, phones and tablets, and later Apple TV. Each app is built natively for its device, and they share no code. What they share is this design language, **Immersive**. Every Octave repository keeps the same copy of this file; change it in all of them together.
+Octave's design language is **Immersive**. Its root is `octave-docs: docs/design/`, which holds the foundations, the components, each platform's rules, the reference screens (viewable offline) and the decision log. This file adapts that root to the apps in this repository.
 
-The full design language lives in `octave-docs: docs/design/`, together with reference screens you can open offline. That covers foundations, components, each platform's rules, the screens and the decision log. When this file and those docs disagree, fix whichever is wrong in the same change.
+- **The sections "Immersive", "One family" and "Voice"** are shared. They are identical in every Octave repository and change only together with the root.
+- **"This repository"** is this app's own adaptation. It may change on its own, as long as it stays within the shared rules. Record each such change in the root's decision log.
 
 ## Immersive: the picture is the room
 
@@ -39,3 +40,13 @@ Like a friend who runs the film club: knows the films, speaks plainly, never fus
 - No machinery in the main sentence: no error codes, HTTP, tokens or codecs.
 - Words that come from the server (titles, names, notes) are shown as plain text and never interpreted.
 - American English.
+
+## This repository: Octave for Apple
+
+- **Covers:** Apple TV now, and iPhone and iPad later in the same project.
+- **Apple TV:** its own focus and navigation conventions are not designed yet. Until they are, follow the root's TV rules (the rail, ring plus lift, 96/54 px safe margins), and raise any conflict with tvOS conventions with the Product Designer.
+- **iPhone and iPad:** a floating bottom tab bar, and Filter and sort in thumb reach. Targets are at least 44 pt. iPad may turn the tab bar into a sidebar.
+- **Players:** icons only, on a scrim. Whether to use the system player is still open.
+- **Icons:** Phosphor, as everywhere. Whether Apple apps use SF Symbols instead is still open.
+- **Tokens:** this app keeps its own copy of the design values, which follows the root's foundations.
+- **Reference screens:** the TV and phone screens in the root's `reference/`.

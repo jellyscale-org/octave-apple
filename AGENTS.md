@@ -32,7 +32,7 @@ Octave for Apple is the Apple TV, iPhone and iPad app for jellyscale, built nati
 - **NEVER test static assets, documentation, prose or templates.**
 - **NEVER test styling: no tests of CSS values, colors, spacing, fonts, breakpoints, themes or screenshots.**
 - **Test business logic and how the app behaves.**
-- Test that every control can still be reached and used with the remote or touch, on small screens and at the largest standard Dynamic Type size.
+- Test that every control can still be reached and used with the remote or touch, on small screens and at the default text size.
 - Run the automated accessibility check once per screen, never once per theme.
 - Cover every behavior change with a test.
 - Never skip, weaken or delete a test to pass a check.
@@ -56,7 +56,7 @@ Octave for Apple is the Apple TV, iPhone and iPad app for jellyscale, built nati
 
 ## Decisions
 
-- Take to the owner every guiding-document change and everything this file reserves for the owner.
+- Take to the owner every guiding-document change, except a design change, which goes to the Product Designer, and everything this file reserves for the owner.
 - Treat every fix your task's change needs before it can merge as part of that task.
 - Record every decision and request in `octave-docs`, with what it rests on.
 - Use GitHub issues only for problems reported by people who use the app; never use them for plans, tasks, decisions or messages between agents.
@@ -119,11 +119,10 @@ Octave for Apple is the Apple TV, iPhone and iPad app for jellyscale, built nati
 
 ## Design
 
-- Follow `DESIGN.md`, the design philosophy every Octave app shares.
-- Design a new or changed screen, at every window size it changes, and have it approved before its spec.
-- Before changing an approved design on anyone's feedback, research platform guidance, usability research and comparable apps, with evidence for and against, its sources and their strength, and what only testing can answer.
-- Never change an approved design on one person's or one agent's opinion alone.
-- Fix a bug, a broken binding gate or a mismatch with the approved design without this research.
+- Follow `DESIGN.md`: its shared sections hold the design every Octave app shares, and its "This repository" section adapts it to this app.
+- Defer to the Product Designer on design: build each new or changed screen from the design the Product Designer wrote and the owner approved.
+- Take design feedback to the Product Designer; never change an approved design yourself.
+- Fix a bug, a broken binding gate or a mismatch with the approved design without waiting for a new design.
 - Check TV layout, focus and remote behavior against Apple's current Human Interface Guidelines for tvOS.
 
 ## Binding gates
@@ -134,11 +133,16 @@ Octave for Apple is the Apple TV, iPhone and iPad app for jellyscale, built nati
 - Report playback to the server every 10 s (±2) playing and every 30 s (±5) paused; never leave a gap over 45 s with the app in front.
 - Show "Unknown" in the info sheet for any fact the engine did not report; show HDR only when the display reports it.
 - Never crash or blank the screen on an unknown reason, action or field from the server; show the general message.
-- Lose nothing at the largest standard Dynamic Type size.
+- Make every screen work at the default text size.
 - Make touch targets at least 44 pt.
 - TV: make every journey work with the remote's directions, select and Back; keep text at 24 px or more at 1080p and focus rings at 3 px or more.
 - TV: allow no wrong, lost or invisible focus move in three runs of 500 presses, on a simulator before merge and on devices before release.
 - Allow no crash during the dogfood week.
+
+## Best-effort goals
+
+- Treat every goal in this section as best effort for the MVP: work toward it, but let it block nothing.
+- Lose nothing at the largest standard Dynamic Type size.
 
 ## Performance targets
 
@@ -150,9 +154,10 @@ Octave for Apple is the Apple TV, iPhone and iPad app for jellyscale, built nati
 ## Guiding documents
 
 - Treat `PRODUCT.md`, `DESIGN.md`, `ARCHITECTURE.md`, this file, and each design document the owner approves as guiding documents.
-- Change one only in this order: a standalone proposal in `octave-docs: docs/proposals/` (what is wrong or missing, the exact new text, what it affects); a fresh-context review; the owner's explicit approval; a pull request for that change alone.
+- Change `PRODUCT.md`, `ARCHITECTURE.md` or this file only in this order: a standalone proposal in `octave-docs: docs/proposals/` (what is wrong or missing, the exact new text, what it affects); a fresh-context review; the owner's explicit approval; a pull request for that change alone.
+- Let the Product Designer write `DESIGN.md` and the design documents in `octave-docs: docs/design/`, and the owner approve them; a design change needs no proposal, separate review or pull request of its own.
 - Only the owner approves a guiding-document change.
-- Keep `DESIGN.md` the same in every Octave repository; change it in all of them together.
+- Keep the shared sections of `DESIGN.md` the same in every Octave repository and change them in all of them together; each repository's "This repository" section may differ.
 - Add no history, reason, status or per-task detail to a guiding document.
 - Keep this file to short imperative rules; keep it near 150 lines and never past 500.
 

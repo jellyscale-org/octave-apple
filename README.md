@@ -11,6 +11,10 @@ Octave is a client for [jellyscale](https://github.com/jellyscale-org/jellyscale
 
 Each app's README has its commands.
 
+## Tools
+
+The contract script runs on Node, pinned to 24.22.3 in `mise.toml` and `mise.lock`. Install it with `MISE_LOCKED_SCOPES=project mise install --locked`, then run the script as `mise exec -- node scripts/update-contract.mjs <commit>` or in an activated shell. Xcode, the Swift toolchain that ships with Xcode and the Apple SDKs, including `xcodebuild`, `plutil`, `otool` and `xcrun simctl`, are installed with Xcode 26.6; mise does not manage them.
+
 ## Read next
 
 - [PRODUCT.md](PRODUCT.md): what Octave is

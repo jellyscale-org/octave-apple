@@ -6,15 +6,35 @@ on:
   pull_request:
   merge_group:
 
+# Each push to main has its own group: a pending run that a later push replaced
+# would leave its app change unbuilt.
 concurrency:
-  group: apple-tv-${{ github.event.pull_request.number || github.ref }}
+  group: apple-tv-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
 
 jobs:
-  apple-tv-release-app:
+  changes:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.diff.outputs.app }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: scripts/app-changed.sh "$BASE" "$GITHUB_SHA" | tee -a "$GITHUB_OUTPUT"
+
+  release-app-build:
+    needs: changes
+    if: needs.changes.outputs.app != 'false'
     runs-on: macos-26
     timeout-minutes: 30
     env:
@@ -41,3 +61,22 @@ jobs:
           name: apple-tv-launch-screenshot
           path: build/apple-tv-launch.png
           if-no-files-found: error
+
+  # The repository's rules require this job by name. A skipped job counts as
+  # passing, so this one and its steps run even after a failure or cancellation.
+  apple-tv-release-app:
+    needs: [changes, release-app-build]
+    if: always()
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: always()
+        with:
+          persist-credentials: false
+      - if: always()
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          APP_CHANGED: ${{ needs.changes.outputs.app }}
+          BUILD_RESULT: ${{ needs.release-app-build.result }}
+        run: scripts/release-app-verdict.sh "$CHANGES_RESULT" "$APP_CHANGED" "$BUILD_RESULT"

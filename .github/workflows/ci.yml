@@ -58,3 +58,5 @@ jobs:
           exit $status
       - name: Check the contract script with the pinned Node
         run: node --check scripts/update-contract.mjs
+      - name: Test when CI may skip the app build
+        run: scripts/ci-gate.test.sh

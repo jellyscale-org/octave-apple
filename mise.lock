@@ -34,3 +34,19 @@ url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-darwin-x64.tar.gz"
 [tools.node."platforms.windows-x64"]
 checksum = "sha256:e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f"
 url = "https://nodejs.org/dist/v24.22.3/node-v24.22.3-win-x64.zip"
+
+[[tools.swift]]
+version = "6.3.3"
+backend = "core:swift"
+specifiers = ["6.3.3"]
+
+[tools.swift.options]
+swift_platform = "ubuntu22.04"
+
+[tools.swift."platforms.linux-arm64"]
+checksum = "sha256:3aa77d8e06cf236a2352f743648bacca7e6c3f05b0cb8b025786dc469202bea2"
+url = "https://download.swift.org/swift-6.3.3-release/ubuntu2204-aarch64/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu22.04-aarch64.tar.gz"
+
+[tools.swift."platforms.linux-x64"]
+checksum = "sha256:2c3ad7ad74ab7249d42f172ee3b40bc8a729893010b4a3384ba26f3c61e35008"
+url = "https://download.swift.org/swift-6.3.3-release/ubuntu2204/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu22.04.tar.gz"

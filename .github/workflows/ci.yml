@@ -27,7 +27,8 @@ jobs:
 
   checks:
     runs-on: ubuntu-22.04
-    timeout-minutes: 5
+    # Room to download the Swift toolchain when it is not cached.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,3 +61,11 @@ jobs:
         run: node --check scripts/update-contract.mjs
       - name: Test when CI may skip the app build
         run: scripts/ci-gate.test.sh
+      # The first two lines show that the pinned toolchain is the one in use.
+      - name: Swift package tests
+        run: |
+          mise which swift
+          command -v swift
+          swift --version
+          swift test --package-path Packages/Contract
+          swift test --package-path Packages/DesignLanguage

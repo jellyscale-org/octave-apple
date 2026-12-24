@@ -1,3 +1,8 @@
+// Only A to Z have a lower-case form in a field name.
+private func lowercasedASCII(_ byte: UInt8) -> UInt8 {
+    (UInt8(ascii: "A")...UInt8(ascii: "Z")).contains(byte) ? byte + 32 : byte
+}
+
 // A body field name as sent. Names match in any capitals, and unknown fields are ignored.
 struct WireKey: CodingKey {
     let stringValue: String
@@ -11,7 +16,8 @@ extension KeyedDecodingContainer<WireKey> {
     // The sent key for a lower-case name, or the name itself so decoding reports it missing.
     // A field sent twice in different capitals is not trusted.
     func key(_ name: String) throws -> WireKey {
-        let matches = allKeys.filter { $0.stringValue.lowercased() == name }
+        // Bytes, because Swift's lowercasing and string equality both read the Kelvin sign as a k.
+        let matches = allKeys.filter { $0.stringValue.utf8.map(lowercasedASCII).elementsEqual(name.utf8) }
         guard matches.count <= 1 else {
             throw DecodingError.dataCorrupted(
                 .init(codingPath: codingPath, debugDescription: "\(name) is sent twice in different capitals")

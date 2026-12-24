@@ -18,7 +18,7 @@ private struct CardVectors: Decodable {
 // An empty list must fail: with no arguments a test passes.
 private func cards() throws -> [Card] {
     let cards = try vectors(CardVectors.self, from: "card-letters.json").cards
-    try #require(!cards.isEmpty, "card-letters.json: no cards")
+    guard !cards.isEmpty else { throw EmptySection(file: "card-letters.json", section: "cards") }
     return cards
 }
 

@@ -18,8 +18,9 @@ private func contract() throws -> [String: Any] {
 }
 
 private func refusalExamples() throws -> [Example] {
-    let reasons = try #require(contract()["x-reasons"] as? [String: [String: Any]])
-    try #require(!reasons.isEmpty)
+    guard let reasons = try contract()["x-reasons"] as? [String: [String: Any]], !reasons.isEmpty else {
+        throw MissingOrEmptySection(file: "contract.json", section: "x-reasons")
+    }
     return try reasons.map { name, entry in
         let example = try #require(entry["example"] as? [String: String])
         return Example(

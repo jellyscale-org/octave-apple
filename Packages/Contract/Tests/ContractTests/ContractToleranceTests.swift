@@ -21,8 +21,9 @@ private func vectors() throws -> [String: Any] {
 
 // An empty or missing section must fail: with no arguments a test passes.
 private func cases(_ section: String) throws -> [ToleranceCase] {
-    let entries = try #require(vectors()[section] as? [[String: Any]], "\(vectorFile): no \(section)")
-    try #require(!entries.isEmpty, "\(vectorFile): \(section) is empty")
+    guard let entries = try vectors()[section] as? [[String: Any]], !entries.isEmpty else {
+        throw MissingOrEmptySection(file: vectorFile, section: section)
+    }
     return try entries.map { entry in
         ToleranceCase(
             name: try #require(entry["name"] as? String),

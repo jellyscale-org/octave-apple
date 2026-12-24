@@ -44,7 +44,8 @@ private struct HueVectors: Decodable {
 // An empty list must fail: with no arguments a test passes.
 private func hueVectors() throws -> HueVectors {
     let file = try vectors(HueVectors.self, from: "ambient-hue.json")
-    try #require(!file.pictures.isEmpty && !file.names.isEmpty, "ambient-hue.json: no cases")
+    guard !file.pictures.isEmpty else { throw EmptySection(file: "ambient-hue.json", section: "pictures") }
+    guard !file.names.isEmpty else { throw EmptySection(file: "ambient-hue.json", section: "names") }
     return file
 }
 

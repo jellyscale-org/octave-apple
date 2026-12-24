@@ -14,16 +14,16 @@ Each app's README has its commands.
 
 ## Tools
 
-`mise.toml` and `mise.lock` pin Node 24.22.3 for the contract script and, on Linux, Swift 6.3.3 (the version in Xcode 26.6) for the package tests. Install Node with `MISE_LOCKED_SCOPES=project mise install --locked node`, then run the script as `mise exec node -- node scripts/update-contract.mjs <commit>` or in an activated shell. Xcode, the Swift toolchain that ships with Xcode and the Apple SDKs, including `xcodebuild`, `plutil`, `otool` and `xcrun simctl`, are installed with Xcode 26.6; mise does not manage them.
+`mise.toml` and `mise.lock` pin Node 24.22.3 for the contract script and, on Linux, Swift 6.3.3 (the version in Xcode 26.6) for the package tests. Install Node with `MISE_LOCKED_SCOPES=project mise install --locked`, which leaves Swift out, then run the script as `mise exec -- node scripts/update-contract.mjs <commit>` or in an activated shell. Xcode, the Swift toolchain that ships with Xcode and the Apple SDKs, including `xcodebuild`, `plutil`, `otool` and `xcrun simctl`, are installed with Xcode 26.6; mise does not manage them.
 
 ## Package tests
 
 On Ubuntu 22.04, which CI runs:
 
 ```sh
-MISE_LOCKED_SCOPES=project mise install --locked swift
-mise exec swift -- swift test --package-path Packages/Contract
-mise exec swift -- swift test --package-path Packages/DesignLanguage
+mise install --include-lazy
+mise exec -- swift test --package-path Packages/Contract
+mise exec -- swift test --package-path Packages/DesignLanguage
 ```
 
 Where that build of Swift cannot run, as on Arch Linux, use the official image of the same version, and change its digest when the pin changes:

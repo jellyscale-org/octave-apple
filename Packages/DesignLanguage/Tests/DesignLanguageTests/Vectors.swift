@@ -8,6 +8,12 @@ struct UnreadableVectors: Error {
     let cause: any Error
 }
 
+// Thrown as a value, so the output names both: an arguments loader drops a #require comment.
+struct EmptySection: Error {
+    let file: String
+    let section: String
+}
+
 func vectors<File: Decodable>(_ type: File.Type, from name: String) throws -> File {
     do {
         let file = repositoryRoot.appending(path: "spec/cases/\(name)")

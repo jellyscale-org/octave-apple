@@ -6,6 +6,12 @@ struct UnreadableFile: Error {
     let cause: any Error
 }
 
+// Thrown as a value, so the output names both: an arguments loader drops a #require comment.
+struct MissingOrEmptySection: Error {
+    let file: String
+    let section: String
+}
+
 // The tests read spec/ where it is, so it is never copied into a package.
 private let repositoryRoot = (1...5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
 

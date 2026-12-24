@@ -1,4 +1,10 @@
 min_version = "2026.12.7"
 
+[settings]
+# The CI runner's build, so relocking on another distribution keeps the same entry.
+swift.platform = "ubuntu22.04"
+
 [tools]
 node = "24.22.3"
+# Linux only: on a Mac, Swift comes with Xcode.
+swift = { version = "6.3.3", os = ["linux"] }

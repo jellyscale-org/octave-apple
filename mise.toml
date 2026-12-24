@@ -7,7 +7,7 @@ locked = true
 
 [settings]
 # The CI runner's build, so relocking on another distribution keeps the same entry.
-swift.platform = "ubuntu22.04"
+swift.platform = "ubuntu24.04"
 
 [tools]
 node = "24.22.3"

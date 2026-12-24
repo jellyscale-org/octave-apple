@@ -41,12 +41,12 @@ backend = "core:swift"
 specifiers = ["6.3.3"]
 
 [tools.swift.options]
-swift_platform = "ubuntu22.04"
+swift_platform = "ubuntu24.04"
 
 [tools.swift."platforms.linux-arm64"]
-checksum = "sha256:3aa77d8e06cf236a2352f743648bacca7e6c3f05b0cb8b025786dc469202bea2"
-url = "https://download.swift.org/swift-6.3.3-release/ubuntu2204-aarch64/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu22.04-aarch64.tar.gz"
+checksum = "sha256:47126395429653fa768d370655876ec1b68f6a95c7884f5e4f179700141c9b7f"
+url = "https://download.swift.org/swift-6.3.3-release/ubuntu2404-aarch64/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04-aarch64.tar.gz"
 
 [tools.swift."platforms.linux-x64"]
-checksum = "sha256:2c3ad7ad74ab7249d42f172ee3b40bc8a729893010b4a3384ba26f3c61e35008"
-url = "https://download.swift.org/swift-6.3.3-release/ubuntu2204/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu22.04.tar.gz"
+checksum = "sha256:da8272a5fddccd65b1529ed0e52e04526e2eadd4237d58d6220efeb973c6cd19"
+url = "https://download.swift.org/swift-6.3.3-release/ubuntu2404/swift-6.3.3-RELEASE/swift-6.3.3-RELEASE-ubuntu24.04.tar.gz"

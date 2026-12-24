@@ -18,7 +18,7 @@ Each app's README has its commands.
 
 ## Package tests
 
-On Ubuntu 22.04, which CI runs:
+On Ubuntu 24.04, which CI runs:
 
 ```sh
 mise install --include-lazy
@@ -29,7 +29,7 @@ mise exec -- swift test --package-path Packages/DesignLanguage
 Where that build of Swift cannot run, as on Arch Linux, use the official image of the same version, and change its digest when the pin changes:
 
 ```sh
-podman run --rm -v "$PWD":/work -w /work docker.io/library/swift:6.3.3-jammy@sha256:1728b701d8758d68ce488b195c8bcc545c3a886f36042c3dc64554a9ea625b83 swift test --package-path Packages/Contract
+podman run --rm -v "$PWD":/work -w /work docker.io/library/swift:6.3.3-noble@sha256:d537278870c89bf370127584b7953f11885b9255b64970e681f7473a7cebfbc6 swift test --package-path Packages/Contract
 ```
 
 The tests read their cases from `spec/`, so mount the whole repository.

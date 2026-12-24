@@ -37,15 +37,10 @@ jobs:
         with:
           # Swift is pinned as lazy; install it here, from the lockfile, so the cache holds it.
           install_args: --include-lazy
-      # Checks file names only; it does not scan contents.
       - name: File-name check for keys and local env files
-        run: |
-          found=$(git ls-files | grep -E '(^|/)\.env(\.[^/]+)?$|(^|/)\.jellyscale\.env$|\.(jks|keystore|p12|pk8|pem)$|(^|/)(signing[^/]*|[^/]*throwaway[^/]*|local)\.properties$' | grep -vE '(^|/)\.env\.example$' || true)
-          if [ -n "$found" ]; then
-            echo "Remove these files from the repository:"
-            echo "$found"
-            exit 1
-          fi
+        run: scripts/check-key-files.sh
+      - name: Test the file-name check
+        run: scripts/check-key-files.test.sh
       - name: Relative links in Markdown resolve
         run: |
           status=0

@@ -13,11 +13,12 @@ struct WireKey: CodingKey {
 }
 
 extension KeyedDecodingContainer<WireKey> {
-    // The sent key for a lower-case name, or the name itself so decoding reports it missing.
+    // The sent key for a name, or the name itself so decoding reports it missing.
     // A field sent twice in different capitals is not trusted.
     func key(_ name: String) throws -> WireKey {
         // Bytes, because Swift's lowercasing and string equality both read the Kelvin sign as a k.
-        let matches = allKeys.filter { $0.stringValue.utf8.map(lowercasedASCII).elementsEqual(name.utf8) }
+        let wanted = name.utf8.map(lowercasedASCII)
+        let matches = allKeys.filter { $0.stringValue.utf8.map(lowercasedASCII) == wanted }
         guard matches.count <= 1 else {
             throw DecodingError.dataCorrupted(
                 .init(codingPath: codingPath, debugDescription: "\(name) is sent twice in different capitals")

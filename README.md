@@ -14,7 +14,7 @@ Each app's README has its commands.
 
 ## Tools
 
-`mise.toml` and `mise.lock` pin Node 24.22.3 for the contract script and, on Linux, Swift 6.3.3 (the version in Xcode 26.6) for the package tests. Install Node with `MISE_LOCKED_SCOPES=project mise install --locked`, which leaves Swift out, then run the script as `mise exec -- node scripts/update-contract.mjs <commit>` or in an activated shell. Xcode, the Swift toolchain that ships with Xcode and the Apple SDKs, including `xcodebuild`, `plutil`, `otool` and `xcrun simctl`, are installed with Xcode 26.6; mise does not manage them.
+`mise.toml` and `mise.lock` pin Node 24.24.0 for the contract script and, on Linux, Swift 6.3.3 (the version in Xcode 26.6) for the package tests. Install Node with `MISE_LOCKED_SCOPES=project mise install --locked`, which leaves Swift out, then run the script as `mise exec -- node scripts/update-contract.mjs <commit>` or in an activated shell. Xcode, the Swift toolchain that ships with Xcode and the Apple SDKs, including `xcodebuild`, `plutil`, `otool` and `xcrun simctl`, are installed with Xcode 26.6; mise does not manage them.
 
 ## Package tests
 

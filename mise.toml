@@ -10,7 +10,7 @@ locked = true
 swift.platform = "ubuntu24.04"
 
 [tools]
-node = "24.22.3"
+node = "24.24.0"
 # Linux only: on a Mac, Swift comes with Xcode. Lazy, so that a plain `mise install` skips it
 # on a distribution where this build cannot run.
 swift = { version = "6.3.3", os = ["linux"], lazy = true }

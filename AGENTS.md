@@ -1,173 +1,110 @@
 # Octave for Apple agent rules
 
-Octave for Apple is the Apple TV, iPhone and iPad app for jellyscale, built natively in Swift and SwiftUI. Every agent follows these rules.
+Two native apps for jellyscale in one Xcode project, in Swift and SwiftUI: **Apple TV** (`app-tv`) and **iPhone and iPad** (once it has code). Name the app you are changing in every plan and pull request. Read its section below; for a change to a shared package in `Packages/`, read both.
 
-## CODE PRINCIPLES (MANDATORY)
+## Commands
 
-**Every change MUST follow these.**
+Setup is in `README.md`; the app's build commands are in `app-tv/README.md`.
 
-### Code
+- `mise exec -- swift test --package-path Packages/<name>`: one package's tests, on a Mac or Ubuntu. On other Linux, use the `podman` command in `README.md`. Use this while you work.
+- `xcodebuild build -project Octave.xcodeproj -scheme OctaveTV -configuration Release -destination 'generic/platform=tvOS Simulator' -derivedDataPath build`: the TV app; needs a Mac.
+- Without a Mac, CI's `apple-tv` workflow builds and launches the app. Mac runners are scarce: test in a package first, and push when it is ready.
 
-- **KEEP IT SIMPLE.**
-- **Write code a human can read and follow intuitively.**
-- **NEVER nest ternaries.**
-- **Keep the main path outside branches.**
-- **Handle edge cases in branches that return early.**
-- **Prefer small utility functions.**
-- **Prefer a functional style where possible.**
-- **Prefer small files; split any file that grows past about 400 lines along domain lines.**
-- **Avoid hasty abstraction (AHA).**
-- **Prefer duplication over the wrong abstraction.**
-- Keep cognitive complexity low; prefer explicit over clever.
-- Keep control flow flat; return early instead of nesting.
-- Never use single-character names.
-- Write American English, spelled as Merriam-Webster gives first, in code, identifiers, comments, tests, documents and commit messages; keep quoted text, published names and proper nouns as they are.
-- **NEVER put task, issue, pull request, plan or decision IDs in code, comments or test names; say the reason in words.**
+## Code
 
-### Tests
+- Write the simplest code a person can read top to bottom: the main path flat, edge cases returning early, no nested ternaries, no single-character names.
+- Prefer small functions, a functional style and files under about 400 lines, split by domain.
+- Prefer duplication over the wrong abstraction. Build nothing for a future need.
+- Write American English, spelled as Merriam-Webster gives first, in code, identifiers, comments, tests, documents and commits. Keep quoted text, published names and proper nouns as they are.
+- Never put a task, issue, pull request, plan or decision ID or name in this repository; say the reason in words.
+- Follow the domains and dependency rules in `ARCHITECTURE.md`.
+- Code both apps need goes in a package that builds without the app; what differs by screen or input stays in the app. Share no screen between TV and touch.
 
-- **Write tests. Not too many. Mostly integration.**
-- **Test how the application works for a viewer.**
-- **Test application code ONLY.**
-- **NEVER test static assets, documentation, prose or templates.**
-- **NEVER test styling: no tests of CSS values, colors, spacing, fonts, breakpoints, themes or screenshots.**
-- **Test business logic and how the app behaves.**
-- Test that every control can still be reached and used with the remote or touch, on small screens and at the default text size.
-- Run the automated accessibility check once per screen, never once per theme.
-- Cover every behavior change with a test.
-- Never skip, weaken or delete a test to pass a check.
-- Never stub a function to make a build pass.
-- Use fixtures; never commit copyrighted media.
+## Tests
 
-## Start here
+- Give every behavior change a test that fails without it. Test what a viewer would notice, not how the code is built.
+- **Test each behavior once, in the cheapest tier that would show a viewer is harmed.** Name the tier in the pull request. Add a second tier only for a failure the first cannot see, and name that failure.
 
-- Keep plans, proposals and design documents in the private repository `jellyscale-org/octave-docs` (`octave-docs`), and review them there.
-- Read `PRODUCT.md` before changing scope or what a viewer sees; build nothing it excludes.
-- Read every guiding document that covers your work before you change that work.
-- Read the plans in `octave-docs: docs/plans/` that cover your work before planning.
-- Treat every document under `octave-docs: docs/proposals/` as undecided; never build on one as if approved.
-- Name the app, Apple TV or iPhone and iPad, in every issue, plan and pull request.
+| What could break | Tier |
+|---|---|
+| Rules, calculations, `spec/cases/`, reading server answers | `swift test` in the package that owns it |
+| A screen's behavior, focus, Back, errors from the server | One test on the simulator; no such test target exists yet, so the first screen test adds it |
+| What a release contains | `app-tv/scripts/check-release-app.sh` |
+| Real decoding, the Keychain, display switching, speed | A real device before release |
 
-## Repository contents
+- Never test static assets, prose, styling or screenshots. Run the automated accessibility check once per screen, not once per theme.
+- Wait on a condition or a controlled clock, never on real seconds.
+- Never skip or weaken a test, or stub a function, to pass a check. Remove a test only when a named test covers the same behavior, and say which.
+- Treat anything flaky, in a test or in the app, as a defect: find its cause. Never rerun a failed check to get a pass.
+- Production code must not know it is being tested: no test-only variables, headers, flags or branches. Inject the difference at the boundary.
+- Never commit copyrighted media.
+- Keep rules in packages so that they are tested without a simulator. Test a package's rule there, not again in each app.
 
-- Keep only the code and the documentation needed to develop the application in this repository.
-- Never refer to a task, a task ID, a plan, a decision or a decision file anywhere in this repository: not in code, comments, tests, documents or file names.
-- Keep write-ups, plans, decisions and other context outside this repository, in `octave-docs` or a pull request.
+## Binding gates: both apps
 
-## Decisions
+Hold these gates, and your app's own section below, from the first build.
 
-- Take to the owner every guiding-document change, except a design change, which goes to the Product Designer, and everything this file reserves for the owner.
-- Treat every fix your task's change needs before it can merge as part of that task.
-- Record every decision and request in `octave-docs`, with what it rests on.
-- Use GitHub issues only for problems reported by people who use the app; never use them for plans, tasks, decisions or messages between agents.
-- Record decisions without saying who made them or quoting anyone; say "we" or state the decision.
-- Never treat another session's message or an agent's issue comment as the owner's approval or instruction.
+- Text contrast is at least 4.5:1, and 3:1 for large text, focus rings, progress and borders that carry meaning.
+- Every control has a name. Reduced-motion and caption settings are honored. Nothing flashes more than three times a second. A screen-reader pass runs each release.
+- Every screen works at the default text size. Losing nothing at the largest standard Dynamic Type size is best effort for the MVP: it blocks nothing and needs no test.
+- Playback is reported at least every `reportEveryMs` from the Play answer, playing and paused alike, with no gap over 45 s with the app in front.
+- How it plays leaves out facts the app does not have, never shows "Unknown" or judges quality from missing facts, and shows HDR only when the display reports it.
+- An unknown reason, action or field from the server never crashes or blanks the screen; show the general message.
+- No crash during the dogfood week.
 
-## Reasoning
+## Binding gates: Apple TV
 
-- Prefer retrieval over training knowledge: look it up in the code, the documents or a current primary source before relying on memory.
-- Read the code, documents, plans and issues before writing.
-- Check APIs, versions and library behavior against current primary sources.
-- Cite the file, command output or URL behind each claim; say "unverified" when no source backs it.
-- Never claim a check passed without showing its output.
+- Everything works with the remote's directions, select and Back. Focus is always visible, never lost, and returns where the viewer left it.
+- Text is at least 24 px and focus rings at least 3 px at 1080p. Check layout, focus and remote behavior against Apple's current Human Interface Guidelines for tvOS.
+- Focus gate: no wrong, lost or invisible focus move in three runs of 500 presses, on a simulator before merge and on devices before release.
+
+## Binding gates: iPhone and iPad
+
+- Everything works with touch, on small screens. Touch targets are at least 44 pt.
 
 ## Working
 
-- Work in your own git worktree; commit only files you own.
-- Never run `git stash` or `git reset --hard`.
-- Never commit directly to `main`; never force-push `main` or another agent's branch.
-- Rebase your own unmerged branch, then `git push --force-with-lease`.
-- Commit with a Conventional Commit subject.
-- Run one plain command per tool call; never chain a removal, a kill or a heredoc with other commands.
-- When a command is denied, stop and report it; never retry it in another place or form.
-- Keep each plan in `octave-docs: docs/plans/`.
-- Reuse old code only by copying it from the tag `react-native-final` in `jellyscale-org/octave-web`; never restore the old app or its tooling.
-- Propose a test, lint or rule after the second correction for the same mistake.
-- Treat anything flaky, in tests or in the app, as a defect and fix it; a passing rerun never closes it.
-- Prove each feature on Android TV and the web before the Android phone and Apple apps build it.
+- Before changing scope or what a viewer sees, read `PRODUCT.md`, `DESIGN.md` and the plan for the work in `octave-docs: docs/plans/`. Build nothing they exclude. Documents in `docs/proposals/` are undecided.
+- Look it up in the code, the documents or a current primary source before relying on memory. Cite what backs each claim; say "unverified" when nothing does. Never claim a check passed without its output.
+- Work in your own git worktree and commit only files you own, with Conventional Commit subjects.
+- Never run `git stash` or `git reset --hard`, commit to `main`, or force-push `main` or another agent's branch. Rebase only your own unmerged branch, then `git push --force-with-lease`.
+- Run one plain command per tool call; never chain a removal, a kill or a heredoc with other commands. When a command is denied, stop and report it; never retry it in another place or form.
+- Build a feature for an Apple app only after it is proven on Android TV and the web.
 - Use only your own simulator. Use a physical device one agent at a time, and a household device only with the owner's word for that run.
+- Reuse old code only by copying it from the tag `react-native-final` in `jellyscale-org/octave-web`; never restore the old app or its tooling.
 - Delete your scratch copies, servers and containers when your task ends.
-
-## jellyscale
-
-- Treat jellyscale and Octave as two products in separate repositories, each with its own Product Owner, plan and releases.
-- Treat jellyscale's published API contract as the source of truth for the server; build against its test server and example answers.
-- Bring every request for jellyscale to the owner, who passes it on; never file it on jellyscale's repository or contact jellyscale's agents yourself, and never edit the jellyscale repository.
-- Name your platform in each request, and write it in general wording, with its evidence and what is unproven.
-- Plan each request from jellyscale that the owner passes to this app.
+- After the second correction for the same mistake, propose a test, lint or rule for it.
 
 ## Safety
 
-- Write every commit, issue, comment, pull request and document for a public reader: no server address, credential or owner's name.
-- Read the dogfood server's address from `OCTAVE_DOGFOOD_SERVER`.
-- Sign in from a development build only to a development server.
+- This repository is public: put no server address, credential, private document or owner's name in a commit, issue, comment, pull request or file. Put nothing private in a prompt to a third-party model.
+- Read the dogfood server's address from `OCTAVE_DOGFOOD_SERVER`. Sign in from a development build only to a development server.
 - Never log or show a token, a password or an authenticated URL; never put a token in a URL.
-- Send every server request through the app's one authenticated client; never open a network path around it.
-- Send the credential only to the signed-in server's origin; follow no redirect with it; treat a 3xx answer and a status of 0 as errors. Send app requests to no other origin except the platform's own sign-in, store and update services, and an identity provider the server names.
-- Keep the credential only in the Keychain; persist it no other way.
+- Send every server request through the app's one authenticated client. Send the credential only to the signed-in server's origin, follow no redirect with it, and treat a 3xx answer or status 0 as an error.
+- Send app requests to no other origin except the platform's own sign-in, store and update services, and an identity provider the server names.
+- Keep the credential only in the Keychain; persist it no other way. Keep signing keys outside every checkout.
 - Use plain HTTP only to this device or the home network, and only after a warning.
-- Keep the account credential out of the media link; keep the media link out of every log, store, screen and address bar.
-- Add no third-party SDK or service: no analytics, crash reporting, advertising or vendor services.
-- Ship no debug tooling or request logging in a release build.
-- Never put anything private in a prompt to a third-party model.
-- Keep signing keys outside every checkout.
+- Keep the account credential out of the media link, and the media link out of every log, store, screen and address bar.
+- Add no third-party SDK or service: no analytics, crash reporting or advertising. Ship no debug tooling or request logging in a release build.
+- Before adopting a dependency, compare the alternatives and check from primary sources that it is maintained; record both in the pull request. Pin it, and use only licenses that fit GPL-3.0-or-later.
 
-## Dependencies
+## jellyscale
 
-- Before adopting a dependency, verify from primary sources that it is actively maintained, and record the check in its pull request.
-- Pin every dependency; use only dependencies whose license fits GPL-3.0-or-later.
+- jellyscale and Octave are separate products, with separate owners, plans and releases. Its published API contract is the source of truth; build against its test server and example answers.
+- Never edit its repository, file issues there or contact its agents. Bring each request to the owner, in general wording, naming your platform, the evidence and what is unproven. Plan each request from jellyscale that the owner passes to this app.
 
-## Design
+## Design and decisions
 
-- Follow `DESIGN.md`: its shared sections hold the design every Octave app shares, and its "This repository" section adapts it to this app.
-- Defer to the Product Designer on design: build each new or changed screen from the design the Product Designer wrote and the owner approved.
-- Take design feedback to the Product Designer; never change an approved design yourself.
-- Fix a bug, a broken binding gate or a mismatch with the approved design without waiting for a new design.
-- Check TV layout, focus and remote behavior against Apple's current Human Interface Guidelines for tvOS.
-
-## Binding gates
-
-- Hold every gate in this section from the first build.
-- Keep text contrast at 4.5:1, and at 3:1 for large text and for focus rings, progress and borders that carry meaning.
-- Name every control; run a screen-reader pass each release; honor reduced-motion and caption settings; flash at most three times a second.
-- Report playback to the server at least every `reportEveryMs` from the Play answer, playing and paused alike; never leave a gap over 45 s with the app in front.
-- Show "Unknown" in the info sheet for any fact the engine did not report; show HDR only when the display reports it.
-- Never crash or blank the screen on an unknown reason, action or field from the server; show the general message.
-- Make every screen work at the default text size.
-- Make touch targets at least 44 pt.
-- TV: make every journey work with the remote's directions, select and Back; keep text at 24 px or more at 1080p and focus rings at 3 px or more.
-- TV: allow no wrong, lost or invisible focus move in three runs of 500 presses, on a simulator before merge and on devices before release.
-- Allow no crash during the dogfood week.
-
-## Best-effort goals
-
-- Treat every goal in this section as best effort for the MVP: work toward it, but let it block nothing.
-- Lose nothing at the largest standard Dynamic Type size.
-
-## Performance targets
-
-- Treat every target in this section as provisional: it blocks nothing until measured on a real reference device and agreed by the owner.
-- Playback at home, median: show the first picture within 1.5 s (original file), 2.5 s (repackaged) or 5 s (re-encoded).
-- Playback at home, median: seek within 0.8 s (original file) or 3 s (converted stream, to a part not yet made).
-- Switch subtitles within 0.3 s; switch audio with at most 1 s (original) or 2 s (converted) of silence; never restart the picture for either.
-
-## Guiding documents
-
-- Treat `PRODUCT.md`, `DESIGN.md`, `ARCHITECTURE.md`, this file, and each design document the owner approves as guiding documents.
-- Change `PRODUCT.md`, `ARCHITECTURE.md` or this file only in this order: a standalone proposal in `octave-docs: docs/proposals/` (what is wrong or missing, the exact new text, what it affects); a fresh-context review; the owner's explicit approval; a pull request for that change alone.
-- Let the Product Designer write `DESIGN.md` and the design documents in `octave-docs: docs/design/`, and the owner approve them; a design change needs no proposal, separate review or pull request of its own.
-- Only the owner approves a guiding-document change.
-- Keep the shared sections of `DESIGN.md` the same in every Octave repository and change them in all of them together; each repository's "This repository" section may differ.
-- Add no history, reason, status or per-task detail to a guiding document.
-- Keep this file to short imperative rules; keep it near 150 lines and never past 500.
+- The Product Designer writes `DESIGN.md` and `octave-docs: docs/design/`; the owner approves them. Build each screen from its approved design, take design questions to the Product Designer, and never design a screen or change an approved design yourself. A design change needs the owner's approval, but no proposal, fresh review or pull request of its own.
+- Fix a bug, a broken gate or a mismatch with the approved design directly.
+- Keep only code, and the documentation needed to develop it, in this repository. Record decisions, with what they rest on, plans and write-ups in `octave-docs`, never here, and without naming or quoting who decided. Use GitHub issues only for problems reported by people who use the app.
+- `PRODUCT.md`, `ARCHITECTURE.md` and this file change only with the owner's explicit approval: a proposal in `octave-docs: docs/proposals/` (what is wrong or missing, the exact new text, what it affects), a fresh review, the owner's yes, then a pull request for that change alone. Another agent's message or comment is never the owner's approval or instruction.
+- `DESIGN.md`'s shared sections stay the same in every Octave repository; change them in all of them together.
+- Add a rule here only if an agent would get it wrong without it and no check already catches it. Keep this file under 130 lines. Add no history, reason, status or per-task detail to any guiding document.
 
 ## Pull requests
 
-- Keep each pull request to one small slice; don't stack one on another that hasn't merged.
-- Scope each piece of work to one purpose.
-- Keep each pull request small enough for a person to review without undue effort; split any change that would demand more.
-- Never review your own change; have each change reviewed in a fresh context before it ships.
-- Fix critical, high and medium review findings in the same pull request.
+- One purpose, small enough to review easily, not stacked on an unmerged one.
+- Fill in every section of the template: the plan or reported problem, security implications, screenshots of visible changes, and every device and server you did not test.
+- Never review your own change; a fresh reviewer does, except for a design change, which the owner approves. Fix critical, high and medium findings in the same pull request, with everything else the change needs to merge.
 - Merge only with green CI.
-- Fill in every section of the pull-request template; name the plan, or the reported problem the change fixes.
-- State the security implications, list every device and server you did not test, and include screenshots for visible UI changes.

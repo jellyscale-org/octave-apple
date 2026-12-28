@@ -23,3 +23,10 @@ app-tv/scripts/launch-on-simulator.sh build/Build/Products/Release-appletvsimula
 
 - `check-release-app.sh` fails on an App Transport Security exception, embedded code (a Debug build has some), or a linked library from outside the system. It knows embedded code by its name or folder only, cannot see statically linked code, and does not read the Release compile conditions.
 - `launch-on-simulator.sh` creates its own simulator, launches the app, checks it is still running after 10 s, saves a screenshot and deletes the simulator.
+
+## Performance targets
+
+- Treat every target in this section as provisional: it blocks nothing until measured on a real reference device and agreed by the owner.
+- Playback at home, median: show the first picture within 1.5 s (original file), 2.5 s (repackaged) or 5 s (re-encoded).
+- Playback at home, median: seek within 0.8 s (original file) or 3 s (converted stream, to a part not yet made).
+- Switch subtitles within 0.3 s; switch audio with at most 1 s (original) or 2 s (converted) of silence; never restart the picture for either.
